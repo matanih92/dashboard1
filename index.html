@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Formula Prompt & Rangka Kerja</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f7ff',
+                            100: '#e0effe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            900: '#1e3a8a',
+                        },
+                        rtf: '#2563eb',
+                        tag: '#10b981',
+                        bab: '#f59e0b',
+                        care: '#ec4899',
+                        rise: '#06b6d4'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        .prompt-container {
+            position: relative;
+            background: #0f172a;
+            color: #f1f5f9;
+            border: 1px solid #334155;
+            border-left: 4px solid #3b82f6;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Header / Nav -->
+    <header class="sticky top-0 z-40 bg-white/80 backdrop-blur-md border-b border-slate-200 px-6 py-4">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="p-2.5 bg-brand-600 text-white rounded-xl shadow-lg shadow-brand-500/20">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold text-slate-900 tracking-tight">PromptStudio</h1>
+                    <p class="text-xs text-slate-500 font-medium">Sistem Penjana & Pengurusan Formula Prompt</p>
+                </div>
+            </div>
+            
+            <!-- Navigation Tabs -->
+            <nav class="flex bg-slate-100 p-1 rounded-xl">
+                <button onclick="switchTab('dashboard')" id="btn-dashboard" class="tab-btn px-4 py-2 text-sm font-semibold rounded-lg transition-all bg-white text-slate-900 shadow-sm">
+                    Dashboard
+                </button>
+                <button onclick="switchTab('builder')" id="btn-builder" class="tab-btn px-4 py-2 text-sm font-semibold rounded-lg transition-all text-slate-600 hover:text-slate-900">
+                    Penjana Prompt
+                </button>
+                <button onclick="switchTab('frameworks')" id="btn-frameworks" class="tab-btn px-4 py-2 text-sm font-semibold rounded-lg transition-all text-slate-600 hover:text-slate-900">
+                    Panduan Rangka Kerja
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8">
+        
+        <!-- ================= TAB 1: DASHBOARD ================= -->
+        <section id="tab-dashboard" class="space-y-6">
+            <!-- Hero Stats -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-slate-500">Jumlah Prompt Dijana</p>
+                        <h3 id="stat-total-generated" class="text-2xl font-bold text-slate-950 mt-1">0</h3>
+                    </div>
+                    <div class="p-3 bg-blue-50 text-blue-600 rounded-xl">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-slate-500">Prompt Disimpan</p>
+                        <h3 id="stat-total-saved" class="text-2xl font-bold text-slate-950 mt-1">0</h3>
+                    </div>
+                    <div class="p-3 bg-emerald-50 text-emerald-600 rounded-xl">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-slate-500">Model Framework Aktif</p>
+                        <h3 class="text-2xl font-bold text-slate-950 mt-1">5 Model</h3>
+                    </div>
+                    <div class="p-3 bg-purple-50 text-purple-600 rounded-xl">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2H6a2 2 0 01-2-2v-4zM14 16a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2h-2a2 2 0 01-2-2v-4z"/></svg>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-slate-500">Formula Asas</p>
+                        <h3 class="text-base font-bold text-slate-900 mt-1">Konteks + Arahan + Format + Batasan</h3>
+                    </div>
+                    <div class="p-3 bg-amber-50 text-amber-600 rounded-xl">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Dashboard Layout -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Left: Quick Action Cards -->
+                <div class="lg:col-span-2 space-y-6">
+                    <div class="bg-gradient-to-r from-brand-600 to-blue-500 rounded-2xl p-6 sm:p-8 text-white shadow-xl shadow-brand-500/10">
+                        <h2 class="text-2xl font-bold">Bina Prompt Berkualiti Tinggi Dengan Mudah</h2>
+                        <p class="text-white/80 text-sm mt-2 max-w-xl">
+                            Gunakan rangka kerja terbukti seperti R-T-F, T-A-G, B-A-B, C-A-R-E dan R-I-S-E untuk menstruktur arahan AI anda supaya mendapat output yang tepat.
+                        </p>
+                        <div class="mt-6 flex flex-wrap gap-3">
+                            <button onclick="startBuilder('rtf')" class="bg-white text-brand-700 hover:bg-slate-50 transition-all font-semibold text-sm px-5 py-2.5 rounded-xl shadow-sm">
+                                Guna R-T-F (Role-Task-Format)
+                            </button>
+                            <button onclick="switchTab('frameworks')" class="bg-white/20 text-white hover:bg-white/30 transition-all font-semibold text-sm px-5 py-2.5 rounded-xl">
+                                Pelajari Framework
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Framework Cards Quick Select -->
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900 mb-4">Pilih Framework Utama Anda</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <!-- RTF -->
+                            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 hover:border-blue-300 hover:shadow-md transition-all cursor-pointer group" onclick="startBuilder('rtf')">
+                                <div class="flex items-center justify-between mb-3">
+                                    <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-blue-50 text-blue-600">R-T-F</span>
+                                    <span class="text-xs text-slate-400 group-hover:translate-x-1 transition-transform">Guna &rarr;</span>
+                                </div>
+                                <h4 class="font-bold text-slate-900">Role - Task - Format</h4>
+                                <p class="text-xs text-slate-500 mt-1">AI bertindak sebagai pakar untuk format khusus yang ditetapkan.</p>
+                            </div>
+                            <!-- TAG -->
+                            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 hover:border-emerald-300 hover:shadow-md transition-all cursor-pointer group" onclick="startBuilder('tag')">
+                                <div class="flex items-center justify-between mb-3">
+                                    <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-emerald-50 text-emerald-600">T-A-G</span>
+                                    <span class="text-xs text-slate-400 group-hover:translate-x-1 transition-transform">Guna &rarr;</span>
+                                </div>
+                                <h4 class="font-bold text-slate-900">Task - Action - Goal</h4>
+                                <p class="text-xs text-slate-500 mt-1">Arahan ringkas dan padat dengan matlamat akhir yang sangat jelas.</p>
+                            </div>
+                            <!-- BAB -->
+                            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 hover:border-amber-300 hover:shadow-md transition-all cursor-pointer group" onclick="startBuilder('bab')">
+                                <div class="flex items-center justify-between mb-3">
+                                    <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-amber-50 text-amber-600">B-A-B</span>
+                                    <span class="text-xs text-slate-400 group-hover:translate-x-1 transition-transform">Guna &rarr;</span>
+                                </div>
+                                <h4 class="font-bold text-slate-900">Before - After - Bridge</h4>
+                                <p class="text-xs text-slate-500 mt-1">Sangat sesuai untuk penulisan kreatif, penceritaan atau penyelesaian masalah.</p>
+                            </div>
+                            <!-- CARE -->
+                            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 hover:border-pink-300 hover:shadow-md transition-all cursor-pointer group" onclick="startBuilder('care')">
+                                <div class="flex items-center justify-between mb-3">
+                                    <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-pink-50 text-pink-600">C-A-R-E</span>
+                                    <span class="text-xs text-slate-400 group-hover:translate-x-1 transition-transform">Guna &rarr;</span>
+                                </div>
+                                <h4 class="font-bold text-slate-900">Context - Action - Result - Example</h4>
+                                <p class="text-xs text-slate-500 mt-1">Sangat ideal untuk penulisan memo rasmi atau mesej persuasi.</p>
+                            </div>
+                            <!-- RISE -->
+                            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 hover:border-cyan-300 hover:shadow-md transition-all cursor-pointer group shadow-sm col-span-1 sm:col-span-2" onclick="startBuilder('rise')">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-cyan-50 text-cyan-600">R-I-S-E</span>
+                                    <span class="text-xs text-slate-400 group-hover:translate-x-1 transition-transform">Guna &rarr;</span>
+                                </div>
+                                <h4 class="font-bold text-slate-900">Role - Input - Steps - Expectation</h4>
+                                <p class="text-xs text-slate-500 mt-1">Sesuai untuk tugasan pejabat atau teknikal yang memerlukan penerangan langkah demi langkah yang terperinci.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Saved Prompts List -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col h-full">
+                    <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-4">
+                        <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                            <svg class="w-5 h-5 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+                            Prompt Disimpan
+                        </h3>
+                        <span id="saved-badge" class="text-xs font-bold px-2.5 py-0.5 bg-slate-100 text-slate-600 rounded-full">0</span>
+                    </div>
+
+                    <div id="saved-prompts-list" class="flex-grow space-y-3 overflow-y-auto max-h-[480px] pr-1">
+                        <!-- Empty State -->
+                        <div id="saved-empty-state" class="text-center py-12 text-slate-400">
+                            <svg class="w-12 h-12 mx-auto mb-3 opacity-60" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0a2 2 0 01-2 2H6a2 2 0 01-2-2m16 0V9a2 2 0 00-2-2H6a2 2 0 00-2 2v2m4.586-1H12m0 0l2-2m-2 2l-2-2m1.586 7H12m0 0l2-2m-2 2l-2-2"/></svg>
+                            <p class="text-sm">Tiada prompt disimpan lagi.</p>
+                            <p class="text-xs text-slate-400 mt-1">Bina prompt baru di tab "Penjana Prompt" dan klik simpan.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 2: PROMPT BUILDER ================= -->
+        <section id="tab-builder" class="hidden space-y-6">
+            <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+                <h2 class="text-lg font-bold text-slate-900 mb-2">Penjana Prompt Berstruktur</h2>
+                <p class="text-sm text-slate-500 mb-6">Pilih modul framework di bawah, isi maklumat asas, dan sistem akan menyusun prompt anda ke dalam kontena profesional.</p>
+
+                <!-- Framework Selector Row -->
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 mb-6">
+                    <button onclick="selectBuilderFramework('rtf')" id="b-tab-rtf" class="builder-fw-btn py-3 px-4 rounded-xl border-2 text-center transition-all border-blue-600 bg-blue-50/50 text-blue-700 font-bold text-sm">
+                        R-T-F
+                    </button>
+                    <button onclick="selectBuilderFramework('tag')" id="b-tab-tag" class="builder-fw-btn py-3 px-4 rounded-xl border border-slate-200 text-center transition-all hover:bg-slate-50 text-slate-700 font-bold text-sm">
+                        T-A-G
+                    </button>
+                    <button onclick="selectBuilderFramework('bab')" id="b-tab-bab" class="builder-fw-btn py-3 px-4 rounded-xl border border-slate-200 text-center transition-all hover:bg-slate-50 text-slate-700 font-bold text-sm">
+                        B-A-B
+                    </button>
+                    <button onclick="selectBuilderFramework('care')" id="b-tab-care" class="builder-fw-btn py-3 px-4 rounded-xl border border-slate-200 text-center transition-all hover:bg-slate-50 text-slate-700 font-bold text-sm">
+                        C-A-R-E
+                    </button>
+                    <button onclick="selectBuilderFramework('rise')" id="b-tab-rise" class="builder-fw-btn py-3 px-4 rounded-xl border border-slate-200 text-center transition-all hover:bg-slate-50 text-slate-700 font-bold text-sm col-span-2 sm:col-span-1">
+                        R-I-S-E
+                    </button>
+                </div>
+
+                <!-- Dynamic Form Builder Area -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- Left: Form Input Fields -->
+                    <div class="space-y-4">
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+                            <span id="badge-active-fw" class="px-2.5 py-1 rounded text-xs font-bold bg-blue-600 text-white uppercase">SISTEM R-T-F</span>
+                            <p id="desc-active-fw" class="text-xs text-slate-500 mt-2">Sangat efektif untuk tugasan pantas di mana anda mahu AI berlagak sebagai pakar dan menghasilkan format fail/teks tertentu.</p>
+                        </div>
+
+                        <!-- General Base Formula (Always Present) -->
+                        <div class="border-t border-slate-100 pt-4">
+                            <h4 class="text-sm font-semibold text-slate-800 mb-3 flex items-center gap-1.5">
+                                <span class="w-1.5 h-1.5 rounded-full bg-brand-500"></span> Formula Asas & Konteks Tambahan
+                            </h4>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">Batasan / Kekangan</label>
+                                    <input type="text" id="input-constraints" placeholder="Cth: Jangan guna jargon, max 200 patah perkataan" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 focus:outline-none focus:border-brand-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">Nada Suara (Tone)</label>
+                                    <input type="text" id="input-tone" placeholder="Cth: Profesional, Mesra, Meyakinkan" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 focus:outline-none focus:border-brand-500">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Dynamic Inputs Segment -->
+                        <div id="dynamic-inputs" class="space-y-4 border-t border-slate-100 pt-4">
+                            <!-- JS will inject corresponding inputs here -->
+                        </div>
+
+                        <div class="flex gap-3 pt-2">
+                            <button onclick="generatePrompt()" class="flex-grow bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm py-3 px-6 rounded-xl shadow-lg shadow-brand-500/10 transition-all flex items-center justify-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                                Bina Prompt Berstruktur
+                            </button>
+                            <button onclick="clearForm()" class="bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm py-3 px-4 rounded-xl transition-all">
+                                Padam
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Right: Live Preview & Generated Container -->
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center">
+                            <h3 class="font-bold text-slate-800 flex items-center gap-2">
+                                <span class="flex h-2.5 w-2.5 relative">
+                                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
+                                  <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-blue-500"></span>
+                                </span>
+                                Kotak Output Prompt (Container)
+                            </h3>
+                            <div class="flex gap-2">
+                                <button onclick="copyPromptOutput()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-1.5 px-3 rounded-lg transition-all flex items-center gap-1">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
+                                    Salin
+                                </button>
+                                <button onclick="saveCurrentPrompt()" class="text-xs bg-slate-900 hover:bg-slate-950 text-white font-bold py-1.5 px-3 rounded-lg transition-all flex items-center gap-1">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+                                    Simpan
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- The main requested container container -->
+                        <div class="relative rounded-2xl overflow-hidden shadow-lg border border-slate-800">
+                            <!-- Editor Top Header -->
+                            <div class="bg-slate-900 px-4 py-2.5 border-b border-slate-800 flex justify-between items-center text-xs text-slate-400 font-mono">
+                                <span>output_prompt_container.txt</span>
+                                <span class="flex items-center gap-1">
+                                    <span class="w-2 h-2 rounded-full bg-red-500"></span>
+                                    <span class="w-2 h-2 rounded-full bg-yellow-500"></span>
+                                    <span class="w-2 h-2 rounded-full bg-green-500"></span>
+                                </span>
+                            </div>
+                            
+                            <!-- Main Text Area in container -->
+                            <textarea id="prompt-output-textarea" class="w-full h-80 p-5 bg-slate-950 text-emerald-400 font-mono text-sm leading-relaxed focus:outline-none resize-none" readonly>Sila masukkan nilai di bahagian borang kiri dan klik "Bina Prompt Berstruktur" untuk menjana hasil prompt anda di sini...</textarea>
+                            
+                            <!-- Container Footer Info -->
+                            <div class="bg-slate-950 px-5 py-3 border-t border-slate-900 flex justify-between items-center text-xs text-slate-500 font-mono">
+                                <span>Encoding: UTF-8</span>
+                                <span id="fw-char-count">0 Huruf</span>
+                            </div>
+                        </div>
+
+                        <div id="toast-success" class="hidden flex items-center p-4 text-emerald-800 bg-emerald-50 rounded-xl border border-emerald-100 transition-all duration-300">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            <span class="text-xs font-semibold" id="toast-msg">Salinan berjaya disimpan!</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 3: FRAMEWORKS GUIDE ================= -->
+        <section id="tab-frameworks" class="hidden space-y-6">
+            <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+                <div class="max-w-3xl">
+                    <h2 class="text-2xl font-bold text-slate-900">Panduan Lengkap Rangka Kerja Prompt</h2>
+                    <p class="text-slate-500 text-sm mt-1">Gunakan formula-formula di bawah untuk merancang struktur arahan anda sebelum berinteraksi dengan model kecerdasan buatan (AI).</p>
+                </div>
+
+                <div class="grid grid-cols-1 gap-8 mt-8">
+                    <!-- RTF Block -->
+                    <div class="p-6 rounded-2xl border border-slate-150/80 bg-slate-50/50 flex flex-col md:flex-row gap-6">
+                        <div class="md:w-1/4">
+                            <span class="inline-block px-3 py-1 bg-blue-100 text-blue-700 font-bold text-xs rounded-md uppercase tracking-wider mb-2">Formula 01</span>
+                            <h3 class="text-xl font-bold text-slate-900">R-T-F</h3>
+                            <p class="text-xs font-medium text-slate-500 mt-1">Role - Task - Format</p>
+                            <button onclick="startBuilder('rtf')" class="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 hover:text-blue-800">
+                                Gunakan modul ini
+                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                            </button>
+                        </div>
+                        <div class="md:w-3/4 space-y-3">
+                            <p class="text-sm text-slate-700 leading-relaxed"><strong>Penerangan:</strong> Sangat hebat untuk draf pantas di mana peranan kepakaran ditentukan dengan jelas dan output mesti mematuhi format khusus (cth: jadual, senarai, kod).</p>
+                            <div class="grid grid-cols-3 gap-2 text-xs font-semibold text-slate-600">
+                                <div class="bg-white p-2.5 rounded-lg border border-slate-200"><span class="text-blue-600 font-bold block mb-0.5">Role (Peranan)</span> Cth: Ahli Pemasaran Kewangan</div>
+                                <div class="bg-white p-2.5 rounded-lg border border-slate-200"><span class="text-blue-600 font-bold block mb-0.5">Task (Tugasan)</span> Cth: Buat 5 idea tajuk iklan</div>
+                                <div class="bg-white p-2.5 rounded-lg border border-slate-200"><span class="text-blue-600 font-bold block mb-0.5">Format (Bentuk)</span> Cth: Jadual perbandingan</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAG Block -->
+                    <div class="p-6 rounded-2xl border border-slate-150/80 bg-slate-50/50 flex flex-col md:flex-row gap-6">
+                        <div class="md:w-1/4">
+                            <span class="inline-block px-3 py-1 bg-emerald-100 text-emerald-700 font-bold text-xs rounded-md uppercase tracking-wider mb-2">Formula 02</span>
+                            <h3 class="text-xl font-bold text-slate-900">T-A-G</h3>
+                            <p class="text-xs font-medium text-slate-500 mt-1">Task - Action - Goal</p>
+                            <button onclick="startBuilder('tag')" class="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-emerald-600 hover:text-emerald-800">
+                                Gunakan modul ini
+                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                            </button>
+                        </div>
+                        <div class="md:w-3/4 space-y-3">
+                            <p class="text-sm text-slate-700 leading-relaxed"><strong>Penerangan:</strong> Rangka kerja berorientasikan tindakan. Ia memastikan AI tidak tersasar dengan menekankan matlamat akhir tugasan tersebut dengan ketat.</p>
+                            <div class="grid grid-cols-3 gap-2 text-xs font-semibold text-slate-600">
+                                <div class="bg-white p-2.5 rounded-lg border border-slate-200"><span class="text-emerald-600 font-bold block mb-0.5">Task (Tugasan)</span> Cth: Analisis laporan prestasi</div>
+                                <div class="bg-white p-2.5 rounded-lg border border-slate-200"><span class="text-emerald-600 font-bold block mb-0.5">Action (Tindakan)</span> Cth: Ringkaskan 3 punca kemerosotan</div>
+                                <div class="bg-white p-2.5 rounded-lg border border-slate-200"><span class="text-emerald-600 font-bold block mb-0.5">Goal (Matlamat)</span> Cth: Bentangkan kepada Ahli Lembaga</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BAB Block -->
+                    <div class="p-6 rounded-2xl border border-slate-150/80 bg-slate-50/50 flex flex-col md:flex-row gap-6">
+                        <div class="md:w-1/4">
+                            <span class="inline-block px-3 py-1 bg-amber-100 text-amber-700 font-bold text-xs rounded-md uppercase tracking-wider mb-2">Formula 03</span>
+                            <h3 class="text-xl font-bold text-slate-900">B-A-B</h3>
+                            <p class="text-xs font-medium text-slate-500 mt-1">Before - After - Bridge</p>
+                            <button onclick="startBuilder('bab')" class="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-amber-600 hover:text-amber-800">
+                                Gunakan modul ini
+                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                            </button>
+                        </div>
+                        <div class="md:w-3/4 space-y-3">
+                            <p class="text-sm text-slate-700 leading-relaxed"><strong>Penerangan:</strong> Direka khas untuk penceritaan, penulisan kes, atau promosi pemasaran. Ia membantu membina naratif transformasi yang menarik dari masalah ke penyelesaian.</p>
+                            <div class="grid grid-cols-3 gap-2 text-xs font-semibold text-slate-600">
+                                <div class="bg-white p-2.5 rounded-lg border border-slate-200"><span class="text-amber-600 font-bold block mb-0.5">Before (Sebelum)</span> Cth: Jualan syarikat merosot teruk</div>
+                                <div class="bg-white p-2.5 rounded-lg border border-slate-200"><span class="text-amber-600 font-bold block mb-0.5">After (Selepas)</span> Cth: Syarikat capai sasaran 120% jualan</div>
+                                <div class="bg-white p-2.5 rounded-lg border border-slate-200"><span class="text-amber-600 font-bold block mb-0.5">Bridge (Jambatan)</span> Cth: Pelan tindakan pemasaran digital</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CARE Block -->
+                    <div class="p-6 rounded-2xl border border-slate-150/80 bg-slate-50/50 flex flex-col md:flex-row gap-6">
+                        <div class="md:w-1/4">
+                            <span class="inline-block px-3 py-1 bg-pink-100 text-pink-700 font-bold text-xs rounded-md uppercase tracking-wider mb-2">Formula 04</span>
+                            <h3 class="text-xl font-bold text-slate-900">C-A-R-E</h3>
+                            <p class="text-xs font-medium text-slate-500 mt-1">Context - Action - Result - Example</p>
+                            <button onclick="startBuilder('care')" class="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-pink-600 hover:text-pink-800">
+                                Gunakan modul ini
+                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                            </button>
+                        </div>
+                        <div class="md:w-3/4 space-y-3">
+                            <p class="text-sm text-slate-700 leading-relaxed"><strong>Penerangan:</strong> Hebat untuk komunikasi korporat, memo rasmi, penulisan blog persuasif atau merangka e-mel rundingan yang memerlukan contoh kukuh.</p>
+                            <div class="grid grid-cols-4 gap-2 text-xs font-semibold text-slate-600">
+                                <div class="bg-white p-2 rounded-lg border border-slate-200"><span class="text-pink-600 font-bold block mb-0.5">Context</span> Cth: Syarikat melancarkan polisi bekerja dari rumah yang baru.</div>
+                                <div class="bg-white p-2 rounded-lg border border-slate-200"><span class="text-pink-600 font-bold block mb-0.5">Action</span> Cth: Tulis memo rasmi kepada staf jualan.</div>
+                                <div class="bg-white p-2 rounded-lg border border-slate-200"><span class="text-pink-600 font-bold block mb-0.5">Result</span> Cth: Meningkatkan moral dan kepatuhan waktu kerja.</div>
+                                <div class="bg-white p-2 rounded-lg border border-slate-200"><span class="text-pink-600 font-bold block mb-0.5">Example</span> Cth: Sertakan templat jadual laporan ringkas harian.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RISE Block -->
+                    <div class="p-6 rounded-2xl border border-slate-150/80 bg-slate-50/50 flex flex-col md:flex-row gap-6">
+                        <div class="md:w-1/4">
+                            <span class="inline-block px-3 py-1 bg-cyan-100 text-cyan-700 font-bold text-xs rounded-md uppercase tracking-wider mb-2">Formula 05</span>
+                            <h3 class="text-xl font-bold text-slate-900">R-I-S-E</h3>
+                            <p class="text-xs font-medium text-slate-500 mt-1">Role - Input - Steps - Expectation</p>
+                            <button onclick="startBuilder('rise')" class="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-cyan-600 hover:text-cyan-800">
+                                Gunakan modul ini
+                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                            </button>
+                        </div>
+                        <div class="md:w-3/4 space-y-3">
+                            <p class="text-sm text-slate-700 leading-relaxed"><strong>Penerangan:</strong> Kerangka paling komprehensif untuk tugasan pejabat atau teknikal yang memerlukan pematuhan terhadap standard operasi bertulis (SOP) yang sangat terperinci.</p>
+                            <div class="grid grid-cols-4 gap-2 text-xs font-semibold text-slate-600">
+                                <div class="bg-white p-2 rounded-lg border border-slate-200"><span class="text-cyan-600 font-bold block mb-0.5">Role</span> Cth: Pengurus Operasi Sistem IT.</div>
+                                <div class="bg-white p-2 rounded-lg border border-slate-200"><span class="text-cyan-600 font-bold block mb-0.5">Input</span> Cth: Fail log ralat pelayan yang korup.</div>
+                                <div class="bg-white p-2 rounded-lg border border-slate-200"><span class="text-cyan-600 font-bold block mb-0.5">Steps</span> Cth: Tapis alamat IP, jejak ralat, bersihkan cache.</div>
+                                <div class="bg-white p-2 rounded-lg border border-slate-200"><span class="text-cyan-600 font-bold block mb-0.5">Expectation</span> Cth: Dapatkan senarai penyelesaian berbentuk langkah 1, 2, 3.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 py-6 border-t border-slate-800 text-center text-xs">
+        <div class="max-w-7xl mx-auto px-4">
+            <p>&copy; 2026 PromptStudio - Formula Prompt & Framework Utama Dashboard.</p>
+            <p class="mt-1 text-slate-600">Direka khas mengikut amalan terbaik reka bentuk antaramuka pengguna (UI) & penulisan prompt berstruktur.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Controls -->
+    <script>
+        // State Management
+        let currentTab = 'dashboard';
+        let activeFramework = 'rtf';
+        let stats = {
+            totalGenerated: 0,
+            totalSaved: 0
+        };
+        let savedPrompts = [];
+
+        // Dynamic Input Definitions for each Framework
+        const frameworkInputs = {
+            rtf: [
+                { id: 'rtf-role', label: 'Role (Peranan Kepakaran)', placeholder: 'Cth: Pakar Penulisan Kreatif / Jurutera Perisian Senior', type: 'text' },
+                { id: 'rtf-task', label: 'Task (Tugasan Utama)', placeholder: 'Cth: Bina 3 draf e-mel pemasaran pelancaran produk baru', type: 'textarea' },
+                { id: 'rtf-format', label: 'Format (Format Akhir)', placeholder: 'Cth: Jadual Markdown / E-mel Berperenggan / Kod HTML', type: 'text' }
+            ],
+            tag: [
+                { id: 'tag-task', label: 'Task (Tugasan Asas)', placeholder: 'Cth: Buat analisa ringkas jualan bulanan syarikat', type: 'textarea' },
+                { id: 'tag-action', label: 'Action (Tindakan Utama)', placeholder: 'Cth: Kelompokkan mengikut zon utara, selatan dan timur', type: 'text' },
+                { id: 'tag-goal', label: 'Goal (Matlamat Akhir)', placeholder: 'Cth: Bentangkan laporan untuk mesyuarat pengurusan esok pagi', type: 'text' }
+            ],
+            bab: [
+                { id: 'bab-before', label: 'Before (Situasi Sebelum / Masalah)', placeholder: 'Cth: Pelanggan kerap mengadu laman e-dagang kami lambat dimuatkan', type: 'textarea' },
+                { id: 'bab-after', label: 'After (Impian Situasi Selepas / Harapan)', placeholder: 'Cth: Laman dimuat dalam < 2 saat dan tiada aduan kerosakan lagi', type: 'textarea' },
+                { id: 'bab-bridge', label: 'Bridge (Jambatan Penyelesaian)', placeholder: 'Cth: Langkah-langkah pengoptimuman kelajuan pelayan dan pemampatan imej', type: 'text' }
+            ],
+            care: [
+                { id: 'care-context', label: 'Context (Konteks Latar Belakang)', placeholder: 'Cth: Pejabat mula beralih ke polisi mesra alam (Paperless Office)', type: 'textarea' },
+                { id: 'care-action', label: 'Action (Tindakan Diperlukan)', placeholder: 'Cth: Tulis arahan peringatan kepada staf kewangan untuk elak mencetak invois', type: 'textarea' },
+                { id: 'care-result', label: 'Result (Keputusan Diinginkan)', placeholder: 'Cth: Mengurangkan penggunaan kertas sebanyak 40% dalam sebulan', type: 'text' },
+                { id: 'care-example', label: 'Example (Contoh Rujukan / Standard)', placeholder: 'Cth: Seperti format draf rasmi yang dilampirkan dalam lampiran syarikat', type: 'text' }
+            ],
+            rise: [
+                { id: 'rise-role', label: 'Role (Peranan AI)', placeholder: 'Cth: Penasihat Strategik Perniagaan Bersekutu', type: 'text' },
+                { id: 'rise-input', label: 'Input (Bahan Sedia Ada)', placeholder: 'Cth: Profil syarikat, rekod prestasi kewangan tahun 2025', type: 'textarea' },
+                { id: 'rise-steps', label: 'Steps (Langkah Demi Langkah)', placeholder: 'Cth: 1. Analisis margin keuntungan. 2. Cadang pemotongan kos operasi.', type: 'textarea' },
+                { id: 'rise-expectation', label: 'Expectation (Ekspektasi Output)', placeholder: 'Cth: Format laporan kewangan ringkas berserta peratusan peningkatan jangkaan', type: 'text' }
+            ]
+        };
+
+        // On Load Initializations
+        window.onload = function() {
+            loadSavedPrompts();
+            renderDynamicForm('rtf');
+            updateUI();
+        };
+
+        // Navigation Controller
+        function switchTab(tabId) {
+            currentTab = tabId;
+            document.querySelectorAll('section').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-white', 'text-slate-900', 'shadow-sm');
+                btn.classList.add('text-slate-600', 'hover:text-slate-900');
+            });
+
+            const activeBtn = document.getElementById(`btn-${tabId}`);
+            activeBtn.classList.remove('text-slate-600', 'hover:text-slate-900');
+            activeBtn.classList.add('bg-white', 'text-slate-900', 'shadow-sm');
+        }
+
+        function startBuilder(frameworkId) {
+            switchTab('builder');
+            selectBuilderFramework(frameworkId);
+        }
+
+        // Framework Selector in Builder Tab
+        function selectBuilderFramework(fwId) {
+            activeFramework = fwId;
+            
+            // Highlight selected button
+            document.querySelectorAll('.builder-fw-btn').forEach(btn => {
+                btn.className = "builder-fw-btn py-3 px-4 rounded-xl border border-slate-200 text-center transition-all hover:bg-slate-50 text-slate-700 font-bold text-sm";
+            });
+
+            const activeBtn = document.getElementById(`b-tab-${fwId}`);
+            let colorClass = "border-blue-600 bg-blue-50/50 text-blue-700";
+            let badgeClass = "bg-blue-600 text-white";
+            let description = "";
+
+            if (fwId === 'rtf') {
+                colorClass = "border-blue-600 bg-blue-50/50 text-blue-700";
+                badgeClass = "bg-blue-600 text-white";
+                description = "Sangat efektif untuk tugasan pantas di mana anda mahu AI berlagak sebagai pakar dan menghasilkan format fail/teks tertentu.";
+            } else if (fwId === 'tag') {
+                colorClass = "border-emerald-600 bg-emerald-50/50 text-emerald-700";
+                badgeClass = "bg-emerald-600 text-white";
+                description = "Menetapkan tindakan yang jelas bersama matlamat yang konkrit. Menjaga fokus AI daripada menghasilkan jawapan yang melalut.";
+            } else if (fwId === 'bab') {
+                colorClass = "border-amber-600 bg-amber-50/50 text-amber-700";
+                badgeClass = "bg-amber-600 text-white";
+                description = "Terbaik untuk penulisan kes, penceritaan promosi dan menarik empati pembaca dengan memaparkan proses transformasi.";
+            } else if (fwId === 'care') {
+                colorClass = "border-pink-600 bg-pink-50/50 text-pink-700";
+                badgeClass = "bg-pink-600 text-white";
+                description = "Rangka kerja yang sangat teratur. Ideal untuk dokumen berbentuk memo rasmi, mesej persuasif korporat dan e-mel penting.";
+            } else if (fwId === 'rise') {
+                colorClass = "border-cyan-600 bg-cyan-50/50 text-cyan-700";
+                badgeClass = "bg-cyan-600 text-white";
+                description = "Formula paling lengkap dan mendalam. Amat sesuai bagi tugasan pejabat berat yang memerlukan susunan langkah ketat (SOP).";
+            }
+
+            activeBtn.className = `builder-fw-btn py-3 px-4 rounded-xl border-2 text-center transition-all ${colorClass} font-bold text-sm`;
+            
+            const badge = document.getElementById('badge-active-fw');
+            badge.className = `px-2.5 py-1 rounded text-xs font-bold uppercase ${badgeClass}`;
+            badge.innerText = `RANGKA KERJA ${fwId.toUpperCase()}`;
+            
+            document.getElementById('desc-active-fw').innerText = description;
+
+            renderDynamicForm(fwId);
+        }
+
+        // Render Dynamic Input Fields
+        function renderDynamicForm(fwId) {
+            const container = document.getElementById('dynamic-inputs');
+            container.innerHTML = '';
+
+            const inputs = frameworkInputs[fwId];
+            inputs.forEach(input => {
+                const formGroup = document.createElement('div');
+                formGroup.className = 'space-y-1';
+
+                const label = document.createElement('label');
+                label.className = 'block text-xs font-bold text-slate-700 uppercase tracking-wide';
+                label.innerText = input.label;
+
+                let field;
+                if (input.type === 'textarea') {
+                    field = document.createElement('textarea');
+                    field.rows = 3;
+                    field.placeholder = input.placeholder;
+                    field.className = 'w-full px-3 py-2 text-sm rounded-lg border border-slate-200 focus:outline-none focus:border-brand-500 bg-white shadow-sm';
+                    field.id = input.id;
+                } else {
+                    field = document.createElement('input');
+                    field.type = 'text';
+                    field.placeholder = input.placeholder;
+                    field.className = 'w-full px-3 py-2 text-sm rounded-lg border border-slate-200 focus:outline-none focus:border-brand-500 bg-white shadow-sm';
+                    field.id = input.id;
+                }
+
+                formGroup.appendChild(label);
+                formGroup.appendChild(field);
+                container.appendChild(formGroup);
+            });
+        }
+
+        // Clear Form Content
+        function clearForm() {
+            const inputs = frameworkInputs[activeFramework];
+            inputs.forEach(input => {
+                const el = document.getElementById(input.id);
+                if (el) el.value = '';
+            });
+            document.getElementById('input-constraints').value = '';
+            document.getElementById('input-tone').value = '';
+            document.getElementById('prompt-output-textarea').value = 'Sila masukkan nilai di bahagian borang kiri dan klik "Bina Prompt Berstruktur" untuk menjana hasil prompt anda di sini...';
+            document.getElementById('fw-char-count').innerText = '0 Huruf';
+        }
+
+        // Prompt Generation Logic
+        function generatePrompt() {
+            const tone = document.getElementById('input-tone').value.trim();
+            const constraints = document.getElementById('input-constraints').value.trim();
+            
+            let finalPrompt = "";
+            let titlePrefix = `--- PROMPT JANAAN [${activeFramework.toUpperCase()}] ---\n\n`;
+
+            if (activeFramework === 'rtf') {
+                const role = document.getElementById('rtf-role').value.trim();
+                const task = document.getElementById('rtf-task').value.trim();
+                const format = document.getElementById('rtf-format').value.trim();
+
+                if (!role || !task || !format) {
+                    showToast('Sila penuhi ruang Role, Task dan Format!', true);
+                    return;
+                }
+
+                finalPrompt = `Sila bertindak sebagai: ${role}.\n\nTugasan Anda:\n${task}\n\nFormat Output:\n${format}`;
+
+            } else if (activeFramework === 'tag') {
+                const task = document.getElementById('tag-task').value.trim();
+                const action = document.getElementById('tag-action').value.trim();
+                const goal = document.getElementById('tag-goal').value.trim();
+
+                if (!task || !action || !goal) {
+                    showToast('Sila penuhi semua ruang formula T-A-G!', true);
+                    return;
+                }
+
+                finalPrompt = `Tugasan Utama:\n${task}\n\nTindakan Khusus:\n${action}\n\nMatlamat Akhir:\n${goal}`;
+
+            } else if (activeFramework === 'bab') {
+                const before = document.getElementById('bab-before').value.trim();
+                const after = document.getElementById('bab-after').value.trim();
+                const bridge = document.getElementById('bab-bridge').value.trim();
+
+                if (!before || !after || !bridge) {
+                    showToast('Sila penuhi ruang Before, After dan Bridge!', true);
+                    return;
+                }
+
+                finalPrompt = `Keadaan Sebelum (Masalah):\n${before}\n\nKeadaan Impian Selepas (Harapan):\n${after}\n\nJambatan Penyelesaian (Tindakan):\n${bridge}`;
+
+            } else if (activeFramework === 'care') {
+                const context = document.getElementById('care-context').value.trim();
+                const action = document.getElementById('care-action').value.trim();
+                const result = document.getElementById('care-result').value.trim();
+                const example = document.getElementById('care-example').value.trim();
+
+                if (!context || !action || !result || !example) {
+                    showToast('Sila isi kesemua ruang formula C-A-R-E!', true);
+                    return;
+                }
+
+                finalPrompt = `Konteks:\n${context}\n\nTindakan:\n${action}\n\nHasil Diinginkan:\n${result}\n\nContoh Rujukan:\n${example}`;
+
+            } else if (activeFramework === 'rise') {
+                const role = document.getElementById('rise-role').value.trim();
+                const input = document.getElementById('rise-input').value.trim();
+                const steps = document.getElementById('rise-steps').value.trim();
+                const expectation = document.getElementById('rise-expectation').value.trim();
+
+                if (!role || !input || !steps || !expectation) {
+                    showToast('Sila isi maklumat bagi setiap elemen R-I-S-E!', true);
+                    return;
+                }
+
+                finalPrompt = `Peranan (Role):\n${role}\n\nInput Sedia Ada:\n${input}\n\nLangkah-langkah (Steps):\n${steps}\n\nEkspektasi Hasil:\n${expectation}`;
+            }
+
+            // Append Constraints & Tone if provided
+            if (constraints) {
+                finalPrompt += `\n\nBatasan/Had Pematuhan:\n- ${constraints}`;
+            }
+            if (tone) {
+                finalPrompt += `\n\nNada Suara (Tone):\n- Sila gunakan nada yang ${tone}`;
+            }
+
+            const completeOutput = titlePrefix + finalPrompt;
+            document.getElementById('prompt-output-textarea').value = completeOutput;
+            document.getElementById('fw-char-count').innerText = `${completeOutput.length} Huruf`;
+
+            stats.totalGenerated += 1;
+            updateUI();
+            showToast('Prompt dijana ke dalam kontena output!', false);
+        }
+
+        // Copy Text from Output TextArea (execCommand is safest in sandbox/iframe environment)
+        function copyPromptOutput() {
+            const textarea = document.getElementById('prompt-output-textarea');
+            if (textarea.value.includes('Sila masukkan nilai')) {
+                showToast('Tiada prompt untuk disalin!', true);
+                return;
+            }
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('Salinan berjaya ke papan keratan (clipboard)!', false);
+            } catch (err) {
+                showToast('Gagal menyalin fail.', true);
+            }
+        }
+
+        // Save Current Prompt to Local/Memory Storage
+        function saveCurrentPrompt() {
+            const text = document.getElementById('prompt-output-textarea').value;
+            if (text.includes('Sila masukkan nilai')) {
+                showToast('Tiada prompt untuk disimpan!', true);
+                return;
+            }
+
+            const promptObj = {
+                id: Date.now(),
+                framework: activeFramework,
+                content: text,
+                date: new Date().toLocaleDateString('ms-MY', { hour: '2-digit', minute: '2-digit' })
+            };
+
+            savedPrompts.unshift(promptObj);
+            localStorage.setItem('saved_prompts', JSON.stringify(savedPrompts));
+            stats.totalSaved = savedPrompts.length;
+
+            updateUI();
+            renderSavedPrompts();
+            showToast('Prompt berjaya disimpan ke arkib!', false);
+        }
+
+        // Load Saved Prompts from Storage
+        function loadSavedPrompts() {
+            const stored = localStorage.getItem('saved_prompts');
+            if (stored) {
+                savedPrompts = JSON.parse(stored);
+                stats.totalSaved = savedPrompts.length;
+            }
+            renderSavedPrompts();
+        }
+
+        // Delete Saved Prompt
+        function deleteSavedPrompt(id) {
+            savedPrompts = savedPrompts.filter(p => p.id !== id);
+            localStorage.setItem('saved_prompts', JSON.stringify(savedPrompts));
+            stats.totalSaved = savedPrompts.length;
+            updateUI();
+            renderSavedPrompts();
+            showToast('Prompt dipadam.', false);
+        }
+
+        // Render Saved Prompts into sidebar
+        function renderSavedPrompts() {
+            const container = document.getElementById('saved-prompts-list');
+            const emptyState = document.getElementById('saved-empty-state');
+
+            // Remove existing items except empty state
+            const items = container.querySelectorAll('.saved-prompt-item');
+            items.forEach(it => it.remove());
+
+            if (savedPrompts.length === 0) {
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            savedPrompts.forEach(p => {
+                const item = document.createElement('div');
+                item.className = 'saved-prompt-item bg-slate-50 p-4 rounded-xl border border-slate-200 flex flex-col justify-between hover:shadow-sm transition-all';
+                
+                let badgeColor = "bg-blue-100 text-blue-700";
+                if (p.framework === 'tag') badgeColor = "bg-emerald-100 text-emerald-700";
+                else if (p.framework === 'bab') badgeColor = "bg-amber-100 text-amber-700";
+                else if (p.framework === 'care') badgeColor = "bg-pink-100 text-pink-700";
+                else if (p.framework === 'rise') badgeColor = "bg-cyan-100 text-cyan-700";
+
+                // Limit preview text
+                const snippet = p.content.replace(/---.*---/, '').trim();
+                const previewText = snippet.length > 80 ? snippet.slice(0, 80) + '...' : snippet;
+
+                item.innerHTML = `
+                    <div class="flex justify-between items-start mb-2">
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold ${badgeColor} uppercase">${p.framework}</span>
+                        <span class="text-[10px] text-slate-400 font-medium">${p.date}</span>
+                    </div>
+                    <p class="text-xs text-slate-700 font-mono line-clamp-3 mb-3 bg-white p-2 rounded border border-slate-150">${previewText}</p>
+                    <div class="flex gap-2 justify-end">
+                        <button onclick="loadSavedIntoContainer('${p.id}')" class="text-[10px] font-bold text-brand-600 hover:text-brand-800 transition-all">Muat</button>
+                        <button onclick="deleteSavedPrompt(${p.id})" class="text-[10px] font-bold text-red-500 hover:text-red-700 transition-all">Padam</button>
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        function loadSavedIntoContainer(id) {
+            const prompt = savedPrompts.find(p => p.id == id);
+            if (prompt) {
+                switchTab('builder');
+                selectBuilderFramework(prompt.framework);
+                document.getElementById('prompt-output-textarea').value = prompt.content;
+                document.getElementById('fw-char-count').innerText = `${prompt.content.length} Huruf`;
+                showToast('Prompt dimuat naik ke kontena!', false);
+            }
+        }
+
+        // Update Stats UI
+        function updateUI() {
+            document.getElementById('stat-total-generated').innerText = stats.totalGenerated;
+            document.getElementById('stat-total-saved').innerText = stats.totalSaved;
+            document.getElementById('saved-badge').innerText = stats.totalSaved;
+        }
+
+        // Toast Messages Feedback
+        function showToast(msg, isError) {
+            const toast = document.getElementById('toast-success');
+            const toastMsg = document.getElementById('toast-msg');
+            
+            toastMsg.innerText = msg;
+            if (isError) {
+                toast.className = "flex items-center p-4 text-rose-800 bg-rose-50 rounded-xl border border-rose-100 transition-all duration-300";
+            } else {
+                toast.className = "flex items-center p-4 text-emerald-800 bg-emerald-50 rounded-xl border border-emerald-100 transition-all duration-300";
+            }
+
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
